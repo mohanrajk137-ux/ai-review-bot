@@ -1,0 +1,767 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>AI Review Bot — NEURAL DIAGNOSTICS v3.0</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Orbitron:wght@400;700;900&family=Rajdhani:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+/* ╔══════════════════════════════════════════════════════════════╗
+   ║  AI REVIEW BOT v3.0 — CYBERPUNK MEDICAL TERMINAL            ║
+   ║  Developer: Mohanraj K | mohanrajk137@gmail.com             ║
+   ╚══════════════════════════════════════════════════════════════╝ */
+:root {
+  --void:#00000a; --deep:#040810; --panel:#060c18;
+  --b1:rgba(0,255,160,.12); --b2:rgba(0,255,160,.35); --b3:rgba(0,255,160,.6);
+  --neon:#00ffa0; --neon2:#00d4ff; --neon3:#ff2d6e;
+  --gold:#ffd000; --plasma:#a855f7;
+  --text:#b8ecd8; --dim:#2a6a4a; --muted:#0f2a1a;
+  --fmono:'Share Tech Mono',monospace;
+  --forbit:'Orbitron',monospace;
+  --fbody:'Rajdhani',sans-serif;
+  --glow:0 0 15px rgba(0,255,160,.5),0 0 50px rgba(0,255,160,.15);
+  --glow2:0 0 15px rgba(0,212,255,.5);
+  --glow3:0 0 15px rgba(255,45,110,.5);
+}
+html{cursor:none}
+#cur{width:18px;height:18px;border:1.5px solid var(--neon);border-radius:50%;position:fixed;pointer-events:none;z-index:9999;transform:translate(-50%,-50%);transition:width .15s,height .15s,border-color .15s;mix-blend-mode:screen}
+#curd{width:4px;height:4px;background:var(--neon);border-radius:50%;position:fixed;pointer-events:none;z-index:9999;transform:translate(-50%,-50%);box-shadow:0 0 8px var(--neon)}
+#cur.big{width:36px;height:36px;border-color:var(--neon3);opacity:.7}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:var(--fbody);background:var(--void);color:var(--text);min-height:100vh;overflow-x:hidden}
+#cvs{position:fixed;inset:0;z-index:0;opacity:.4}
+.scanlines{position:fixed;inset:0;z-index:1;pointer-events:none;background:repeating-linear-gradient(0deg,transparent,transparent 3px,rgba(0,255,160,.012) 3px,rgba(0,255,160,.012) 4px)}
+.scanbeam{position:fixed;left:0;right:0;height:2px;z-index:2;pointer-events:none;background:linear-gradient(90deg,transparent 0%,var(--neon) 40%,var(--neon2) 60%,transparent 100%);opacity:.5;animation:beam 9s linear infinite}
+@keyframes beam{from{top:-4px}to{top:100vh}}
+
+/* NAV */
+nav{position:sticky;top:0;z-index:200;height:60px;display:flex;align-items:center;justify-content:space-between;padding:0 32px;background:rgba(0,0,8,.95);backdrop-filter:blur(20px);border-bottom:1px solid var(--b2);box-shadow:0 1px 0 rgba(0,255,160,.1),0 8px 40px rgba(0,0,0,.9)}
+.nav-logo{display:flex;align-items:center;gap:14px;font-family:var(--forbit);font-weight:900;font-size:1rem;letter-spacing:.12em}
+.logo-hex{width:34px;height:34px;border:1.5px solid var(--neon);transform:rotate(45deg);display:flex;align-items:center;justify-content:center;box-shadow:var(--glow);animation:hexPulse 3s ease infinite;flex-shrink:0}
+.logo-hex span{transform:rotate(-45deg);font-size:.55rem;color:var(--neon);font-weight:900;letter-spacing:.05em}
+@keyframes hexPulse{0%,100%{box-shadow:var(--glow)}50%{box-shadow:0 0 30px rgba(0,255,160,.8),0 0 80px rgba(0,255,160,.2)}}
+.logo-txt{color:var(--neon);text-shadow:var(--glow)}
+.logo-txt em{color:var(--neon2);font-style:normal}
+.nav-mid{display:flex;gap:16px;align-items:center}
+.nav-pill{font-family:var(--fmono);font-size:.6rem;letter-spacing:.16em;padding:4px 12px;border:1px solid var(--b1);color:var(--dim);background:rgba(0,255,160,.03)}
+.nav-live{display:flex;align-items:center;gap:6px;font-family:var(--fmono);font-size:.62rem;color:var(--neon);letter-spacing:.15em}
+.live-dot{width:5px;height:5px;border-radius:50%;background:var(--neon);box-shadow:0 0 8px var(--neon);animation:blink 1.4s step-end infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:0}}
+.nav-dev{font-family:var(--fmono);font-size:.62rem;color:var(--dim);letter-spacing:.1em}
+.nav-dev a{color:var(--neon2);text-decoration:none}
+.nav-dev a:hover{color:var(--neon)}
+
+/* HERO */
+.hero{text-align:center;padding:72px 24px 52px;position:relative;z-index:3}
+.hero-tag{display:inline-flex;align-items:center;gap:8px;font-family:var(--fmono);font-size:.68rem;letter-spacing:.22em;color:var(--neon2);border:1px solid rgba(0,212,255,.25);padding:6px 20px;margin-bottom:28px;background:rgba(0,212,255,.04);position:relative;animation:riseIn .8s ease both}
+.hero-tag::before,.hero-tag::after{content:'';position:absolute;width:5px;height:5px;border:1px solid var(--neon2)}
+.hero-tag::before{top:-1px;left:-1px;border-right:none;border-bottom:none}
+.hero-tag::after{bottom:-1px;right:-1px;border-left:none;border-top:none}
+@keyframes riseIn{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
+.hero h1{font-family:var(--forbit);font-weight:900;font-size:clamp(2.2rem,7vw,5rem);line-height:1;letter-spacing:-.01em;margin-bottom:10px;animation:riseIn .8s .1s ease both}
+.h1-a{display:block;color:var(--text);text-shadow:0 0 40px rgba(184,236,216,.2)}
+.h1-b{display:block;background:linear-gradient(135deg,var(--neon) 0%,var(--neon2) 50%,var(--plasma) 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;background-size:200%;animation:gshift 5s ease infinite,riseIn .8s .2s ease both;filter:drop-shadow(0 0 20px rgba(0,255,160,.4))}
+@keyframes gshift{0%,100%{background-position:0%}50%{background-position:100%}}
+.hero-sub{font-family:var(--fmono);font-size:.78rem;color:var(--dim);letter-spacing:.12em;margin-bottom:32px;animation:riseIn .8s .3s ease both}
+.hero-stats{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;animation:riseIn .8s .4s ease both;margin-bottom:20px}
+.hstat{font-family:var(--fmono);font-size:.65rem;letter-spacing:.12em;padding:8px 16px;border:1px solid var(--b1);background:rgba(0,255,160,.02);color:var(--dim);clip-path:polygon(10px 0%,100% 0%,calc(100% - 10px) 100%,0% 100%)}
+.hstat strong{color:var(--neon);display:block;font-size:.85rem}
+/* FILE TYPE BADGES in hero */
+.file-badges{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;animation:riseIn .8s .5s ease both;margin-bottom:20px}
+.fbadge{font-family:var(--fmono);font-size:.6rem;letter-spacing:.14em;padding:4px 10px;border:1px solid;border-radius:2px}
+.fbadge.pdf{border-color:rgba(255,45,110,.4);color:#ff6b8a;background:rgba(255,45,110,.06)}
+.fbadge.word{border-color:rgba(0,212,255,.4);color:var(--neon2);background:rgba(0,212,255,.06)}
+.fbadge.ppt{border-color:rgba(255,208,0,.4);color:var(--gold);background:rgba(255,208,0,.06)}
+.fbadge.txt{border-color:var(--b2);color:var(--neon);background:rgba(0,255,160,.06)}
+.hero-credit{font-family:var(--fmono);font-size:.62rem;color:var(--muted);letter-spacing:.18em;animation:riseIn .8s .6s ease both}
+.hero-credit span{color:var(--neon2)}
+
+/* LAYOUT */
+.container{max-width:1080px;margin:0 auto;padding:0 24px 100px;position:relative;z-index:3}
+
+/* TERMINAL */
+.terminal{background:var(--panel);border:1px solid var(--b1);margin-bottom:24px;position:relative;overflow:hidden;animation:panelIn .5s ease both}
+@keyframes panelIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+.terminal::before,.terminal::after{content:'';position:absolute;width:16px;height:16px;pointer-events:none;z-index:5}
+.terminal::before{top:0;left:0;border-top:2px solid var(--neon);border-left:2px solid var(--neon);box-shadow:var(--glow)}
+.terminal::after{bottom:0;right:0;border-bottom:2px solid var(--neon);border-right:2px solid var(--neon);box-shadow:var(--glow)}
+.terminal:hover{border-color:var(--b2)}
+.t-bar{display:flex;align-items:center;justify-content:space-between;padding:9px 18px;border-bottom:1px solid var(--b1);background:rgba(0,255,160,.03)}
+.t-title{font-family:var(--fmono);font-size:.65rem;letter-spacing:.18em;color:var(--neon);display:flex;align-items:center;gap:8px}
+.t-title::before{content:'>';color:var(--neon2);animation:blink 1.2s step-end infinite}
+.t-dots{display:flex;gap:5px}
+.td{width:7px;height:7px;border-radius:50%}
+.td1{background:var(--neon3);box-shadow:0 0 6px var(--neon3)}
+.td2{background:var(--gold);box-shadow:0 0 6px var(--gold)}
+.td3{background:var(--neon);box-shadow:0 0 6px var(--neon)}
+.t-body{padding:24px}
+
+/* INPUT TABS */
+.itabs{display:flex;border:1px solid var(--b1);margin-bottom:20px}
+.itab{flex:1;padding:10px;border:none;background:transparent;font-family:var(--fmono);font-size:.62rem;letter-spacing:.14em;color:var(--dim);cursor:none;transition:all .2s;text-transform:uppercase;border-right:1px solid var(--b1)}
+.itab:last-child{border-right:none}
+.itab.active{background:rgba(0,255,160,.07);color:var(--neon);box-shadow:inset 0 -2px 0 var(--neon)}
+.itab:hover:not(.active){background:rgba(255,255,255,.02);color:var(--text)}
+
+/* FIELDS */
+.fgrid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px}
+@media(max-width:600px){.fgrid{grid-template-columns:1fr}}
+.field label{display:block;font-family:var(--fmono);font-size:.6rem;letter-spacing:.2em;color:var(--dim);margin-bottom:6px;text-transform:uppercase}
+.field label::before{content:'// ';color:var(--muted)}
+.field input{width:100%;background:rgba(0,255,160,.02);border:1px solid var(--b1);padding:10px 14px;font-family:var(--fmono);font-size:.8rem;color:var(--text);outline:none;transition:all .2s;letter-spacing:.06em}
+.field input:focus{border-color:var(--neon);background:rgba(0,255,160,.04);box-shadow:0 0 20px rgba(0,255,160,.08)}
+.field input::placeholder{color:var(--muted)}
+#docText{width:100%;min-height:200px;background:rgba(0,255,160,.02);border:1px solid var(--b1);padding:14px;font-family:var(--fmono);font-size:.8rem;color:var(--text);resize:vertical;outline:none;line-height:1.85;transition:all .2s;margin-bottom:14px;letter-spacing:.04em}
+#docText:focus{border-color:var(--neon);box-shadow:0 0 30px rgba(0,255,160,.07),inset 0 0 20px rgba(0,255,160,.02)}
+#docText::placeholder{color:var(--muted)}
+
+/* FILE UPLOAD ZONE */
+#filePanel{display:none}
+.dropzone{border:1px dashed rgba(0,255,160,.25);padding:40px 20px;text-align:center;cursor:none;transition:all .2s;margin-bottom:16px;background:rgba(0,255,160,.01);position:relative;overflow:hidden}
+.dropzone:hover,.dropzone.over{border-color:var(--neon);background:rgba(0,255,160,.04);box-shadow:inset 0 0 40px rgba(0,255,160,.04)}
+.dropzone input[type=file]{display:none}
+.dz-icon{font-size:2.4rem;margin-bottom:12px;filter:drop-shadow(0 0 10px var(--neon))}
+.dz-h{font-family:var(--forbit);font-size:.78rem;letter-spacing:.12em;color:var(--text);margin-bottom:8px}
+.dz-p{font-family:var(--fmono);font-size:.65rem;color:var(--dim);letter-spacing:.1em;margin-bottom:14px}
+
+/* FILE TYPE SELECTOR BUTTONS */
+.file-types{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-bottom:4px}
+.ft-btn{padding:5px 14px;background:transparent;border:1px solid var(--b1);font-family:var(--fmono);font-size:.6rem;color:var(--dim);cursor:none;transition:all .2s;letter-spacing:.1em}
+.ft-btn:hover{border-color:var(--neon);color:var(--neon)}
+.ft-btn.pdf-btn:hover{border-color:#ff6b8a;color:#ff6b8a}
+.ft-btn.word-btn:hover{border-color:var(--neon2);color:var(--neon2)}
+.ft-btn.ppt-btn:hover{border-color:var(--gold);color:var(--gold)}
+
+.dz-chosen{font-family:var(--fmono);font-size:.7rem;color:var(--neon);margin-top:12px;display:none;letter-spacing:.1em;padding:8px 14px;border:1px solid rgba(0,255,160,.2);background:rgba(0,255,160,.04)}
+.dz-filetype{display:inline-block;font-family:var(--fmono);font-size:.58rem;padding:2px 8px;border:1px solid;border-radius:2px;margin-right:8px;letter-spacing:.1em}
+
+/* SAMPLES */
+.samples{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px;align-items:center}
+.slbl{font-family:var(--fmono);font-size:.62rem;color:var(--dim);letter-spacing:.12em}
+.sbtn{padding:5px 14px;background:transparent;border:1px solid var(--b1);font-family:var(--fmono);font-size:.65rem;color:var(--dim);cursor:none;transition:all .2s;letter-spacing:.1em;clip-path:polygon(6px 0%,100% 0%,calc(100% - 6px) 100%,0% 100%)}
+.sbtn:hover{border-color:var(--neon);color:var(--neon);background:rgba(0,255,160,.04);box-shadow:var(--glow)}
+
+/* ANALYZE BUTTON */
+#analyzeBtn{width:100%;padding:16px;background:transparent;border:1px solid var(--neon);font-family:var(--forbit);font-size:.85rem;font-weight:700;letter-spacing:.2em;color:var(--neon);cursor:none;position:relative;overflow:hidden;transition:all .3s;text-transform:uppercase;box-shadow:0 0 20px rgba(0,255,160,.15),inset 0 0 20px rgba(0,255,160,.05)}
+#analyzeBtn::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,rgba(0,255,160,.12),transparent);transform:translateX(-100%);transition:transform .4s}
+#analyzeBtn:hover::before{transform:translateX(0)}
+#analyzeBtn:hover{box-shadow:var(--glow),inset 0 0 30px rgba(0,255,160,.08);letter-spacing:.25em}
+#analyzeBtn:disabled{opacity:.4;cursor:none}
+.bc{position:absolute;width:8px;height:8px}
+.bc-tl{top:2px;left:2px;border-top:1.5px solid var(--neon);border-left:1.5px solid var(--neon)}
+.bc-br{bottom:2px;right:2px;border-bottom:1.5px solid var(--neon);border-right:1.5px solid var(--neon)}
+
+/* LOADING */
+#loading{display:none;text-align:center;padding:60px 24px;position:relative;z-index:3}
+.load-ring-wrap{position:relative;width:80px;height:80px;margin:0 auto 24px}
+.load-ring{width:80px;height:80px;border:1.5px solid var(--b1);border-top-color:var(--neon);border-right-color:var(--neon2);border-radius:50%;animation:spin .8s linear infinite;position:absolute}
+.load-ring2{width:60px;height:60px;border:1px solid rgba(168,85,247,.2);border-bottom-color:var(--plasma);border-radius:50%;animation:spin 1.2s linear infinite reverse;position:absolute;top:10px;left:10px}
+.load-inner{width:40px;height:40px;background:rgba(0,255,160,.05);border:1px solid var(--b1);transform:rotate(45deg);position:absolute;top:20px;left:20px;animation:hexPulse 2s ease infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+#loading h3{font-family:var(--forbit);font-size:.9rem;letter-spacing:.2em;color:var(--neon);margin-bottom:8px;text-shadow:var(--glow)}
+#loading p{font-family:var(--fmono);font-size:.7rem;color:var(--dim);letter-spacing:.12em}
+.load-dots{display:flex;justify-content:center;gap:8px;margin-top:20px}
+.load-dots span{width:6px;height:6px;border-radius:50%;background:var(--neon);animation:ldot 1.4s ease infinite}
+.load-dots span:nth-child(2){animation-delay:.2s;background:var(--neon2)}
+.load-dots span:nth-child(3){animation-delay:.4s;background:var(--plasma)}
+@keyframes ldot{0%,100%{transform:scaleY(1);opacity:.5}50%{transform:scaleY(2);opacity:1}}
+
+/* DASHBOARD */
+#dashboard{display:none;position:relative;z-index:3}
+.score-hud{background:var(--panel);border:1px solid var(--b2);padding:28px 32px;margin-bottom:24px;display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap;position:relative;overflow:hidden}
+.score-hud::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,rgba(0,255,160,.04),transparent 60%);pointer-events:none}
+.score-hud::after{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,var(--neon),var(--neon2),var(--plasma));box-shadow:var(--glow)}
+.score-meta{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+.score-meta-chip{font-family:var(--fmono);font-size:.62rem;padding:2px 10px;border:1px solid var(--b1);color:var(--dim);letter-spacing:.1em}
+.score-meta-chip.ft{border-color:rgba(0,212,255,.3);color:var(--neon2)}
+.score-left h2{font-family:var(--forbit);font-size:1.1rem;font-weight:700;letter-spacing:.08em;margin-bottom:8px;color:var(--text)}
+.score-left p{font-family:var(--fmono);font-size:.75rem;color:var(--dim);max-width:520px;line-height:1.7;letter-spacing:.04em}
+.score-gauge{position:relative;width:96px;height:96px;flex-shrink:0}
+.gauge-svg{transform:rotate(-90deg)}
+.gauge-bg{fill:none;stroke:rgba(0,255,160,.08);stroke-width:4}
+.gauge-arc{fill:none;stroke-width:4;stroke-linecap:round;transition:stroke-dashoffset 1.2s cubic-bezier(.4,0,.2,1);stroke-dasharray:283;stroke-dashoffset:283}
+.gauge-center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.gauge-num{font-family:var(--forbit);font-weight:900;font-size:1.6rem;line-height:1}
+.gauge-lbl{font-family:var(--fmono);font-size:.55rem;color:var(--dim);letter-spacing:.12em;margin-top:2px}
+
+/* SECTION LABEL */
+.sec-label{font-family:var(--fmono);font-size:.62rem;letter-spacing:.22em;color:var(--dim);text-transform:uppercase;margin:24px 0 12px;display:flex;align-items:center;gap:12px}
+.sec-label::before{content:'[';color:var(--neon)}
+.sec-label::after{content:']——————';color:var(--b2);flex:1;overflow:hidden;white-space:nowrap}
+
+/* HUD GRID / CARDS */
+.hud-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px;margin-bottom:16px}
+.hcard{background:var(--panel);border:1px solid var(--b1);padding:18px;position:relative;overflow:hidden;animation:cardIn .4s ease both;transition:border-color .2s}
+.hcard:hover{border-color:var(--b2)}
+@keyframes cardIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+.hcard::before{content:'';position:absolute;top:0;left:0;right:0;height:1.5px;background:var(--ct,var(--neon));box-shadow:0 0 10px var(--ct,var(--neon))}
+.hcard-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.hcard-title{font-family:var(--fmono);font-size:.62rem;letter-spacing:.2em;color:var(--dim);text-transform:uppercase;display:flex;align-items:center;gap:7px}
+.hcard-score{font-family:var(--forbit);font-size:.85rem;font-weight:700;padding:2px 10px;border:1px solid currentColor;opacity:.85}
+.sbar-wrap{height:3px;background:rgba(255,255,255,.05);margin-bottom:14px;overflow:hidden}
+.sbar{height:100%;transition:width 1s cubic-bezier(.4,0,.2,1);width:0;position:relative}
+.sbar::after{content:'';position:absolute;right:0;top:-2px;width:7px;height:7px;border-radius:50%;background:currentColor;box-shadow:0 0 8px currentColor}
+.hlist{list-style:none;display:flex;flex-direction:column;gap:7px}
+.hlist li{font-family:var(--fmono);font-size:.72rem;color:var(--dim);line-height:1.5;display:flex;gap:7px;letter-spacing:.04em}
+.hlist li::before{content:'»';color:var(--neon);flex-shrink:0}
+.stats-row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.mstat{font-family:var(--fmono);font-size:.65rem;padding:4px 10px;border:1px solid var(--b1);background:rgba(0,255,160,.02)}
+.mstat span{color:var(--muted)}
+.mstat strong{color:var(--neon);margin-left:4px}
+.clist{display:flex;flex-direction:column;gap:6px}
+.citem{display:flex;align-items:center;gap:9px;font-family:var(--fmono);font-size:.7rem;padding:7px 10px;border:1px solid var(--b1);background:rgba(0,255,160,.01);letter-spacing:.05em;transition:all .2s}
+.citem.pass{border-color:rgba(0,255,160,.2);color:var(--text)}
+.citem.fail{border-color:rgba(255,45,110,.15);color:var(--dim)}
+
+/* MISTAKES */
+.mistakes-panel{background:var(--panel);border:1px solid rgba(255,45,110,.2);padding:22px;margin-bottom:14px;animation:cardIn .4s ease both;position:relative}
+.mistakes-panel::before{content:'';position:absolute;top:0;left:0;right:0;height:1.5px;background:var(--neon3);box-shadow:var(--glow3)}
+.mistakes-panel h3{font-family:var(--fmono);font-size:.62rem;letter-spacing:.22em;color:rgba(255,45,110,.7);text-transform:uppercase;margin-bottom:14px;display:flex;align-items:center;gap:8px}
+.merr{background:rgba(255,45,110,.03);border:1px solid rgba(255,45,110,.12);border-left:2px solid var(--neon3);padding:12px 14px;margin-bottom:8px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.merr-text{font-family:var(--fmono);font-size:.75rem;color:var(--text);letter-spacing:.05em}
+.merr-badges{display:flex;gap:6px}
+.mbadge{font-family:var(--fmono);font-size:.6rem;padding:2px 8px;letter-spacing:.1em}
+.mbadge-type{border:1px solid var(--b1);color:var(--dim)}
+.mbadge-sev{border:1px solid currentColor}
+
+/* CORRECTIONS */
+.corr-item{background:var(--panel);border:1px solid var(--b1);padding:20px;margin-bottom:12px;animation:cardIn .4s ease both;position:relative;overflow:hidden}
+.corr-item::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,var(--neon),var(--neon2))}
+.corr-title{font-family:var(--forbit);font-size:.75rem;font-weight:700;letter-spacing:.12em;color:var(--text);margin-bottom:16px;display:flex;align-items:center;gap:8px}
+.corr-num{width:22px;height:22px;border:1px solid var(--neon);display:flex;align-items:center;justify-content:center;font-size:.65rem;color:var(--neon);flex-shrink:0}
+.steps-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:9px}
+.step{background:rgba(0,255,160,.02);border:1px solid var(--b1);padding:12px;transition:border-color .2s}
+.step:hover{border-color:var(--b2)}
+.step-n{font-family:var(--fmono);font-size:.58rem;color:var(--neon);letter-spacing:.18em;text-transform:uppercase;margin-bottom:5px}
+.step p{font-family:var(--fmono);font-size:.72rem;color:var(--dim);line-height:1.55;letter-spacing:.04em}
+.dl-chip{display:inline-flex;align-items:center;gap:5px;font-family:var(--fmono);font-size:.65rem;padding:4px 12px;border:1px solid rgba(255,208,0,.2);color:var(--gold);background:rgba(255,208,0,.04);margin-top:10px;letter-spacing:.1em}
+
+/* FINAL FEEDBACK */
+.ffcard{background:var(--panel);border:1px solid var(--b1);padding:24px;margin-bottom:14px;animation:cardIn .4s ease both;position:relative;overflow:hidden}
+.ffcard::before{content:'';position:absolute;top:0;left:0;right:0;height:1.5px;background:linear-gradient(90deg,var(--neon),var(--neon2),var(--plasma));box-shadow:var(--glow)}
+.ffcard-label{font-family:var(--fmono);font-size:.6rem;letter-spacing:.22em;color:var(--dim);text-transform:uppercase;margin-bottom:12px}
+.ffcard p{font-family:var(--fmono);font-size:.8rem;color:var(--text);line-height:1.9;letter-spacing:.04em}
+
+/* FEEDBACK SECTION */
+.fb-section{background:var(--panel);border:1px solid var(--b1);margin-bottom:24px;position:relative;overflow:hidden;animation:panelIn .5s .2s ease both}
+.fb-section::before,.fb-section::after{content:'';position:absolute;width:16px;height:16px;pointer-events:none;z-index:5}
+.fb-section::before{top:0;left:0;border-top:2px solid var(--neon2);border-left:2px solid var(--neon2);box-shadow:var(--glow2)}
+.fb-section::after{bottom:0;right:0;border-bottom:2px solid var(--neon2);border-right:2px solid var(--neon2);box-shadow:var(--glow2)}
+.stars{display:flex;gap:6px;margin-bottom:18px}
+.star{font-size:1.3rem;cursor:none;opacity:.25;transition:opacity .15s,filter .15s;user-select:none}
+.star.lit{opacity:1;filter:drop-shadow(0 0 6px var(--gold))}
+.fb-field{margin-bottom:14px}
+.fb-field label{display:block;font-family:var(--fmono);font-size:.6rem;letter-spacing:.2em;color:var(--dim);margin-bottom:6px;text-transform:uppercase}
+.fb-field label::before{content:'// ';color:var(--muted)}
+.fb-field input,.fb-field textarea{width:100%;background:rgba(0,212,255,.02);border:1px solid rgba(0,212,255,.1);padding:10px 14px;font-family:var(--fmono);font-size:.8rem;color:var(--text);outline:none;transition:all .2s;letter-spacing:.06em}
+.fb-field input:focus,.fb-field textarea:focus{border-color:var(--neon2);box-shadow:0 0 20px rgba(0,212,255,.08)}
+.fb-field input::placeholder,.fb-field textarea::placeholder{color:var(--muted)}
+.fb-field textarea{min-height:90px;resize:vertical;line-height:1.7}
+#sendFeedbackBtn{padding:12px 32px;background:transparent;border:1px solid var(--neon2);font-family:var(--forbit);font-size:.72rem;font-weight:700;letter-spacing:.2em;color:var(--neon2);cursor:none;transition:all .3s;text-transform:uppercase;position:relative;overflow:hidden}
+#sendFeedbackBtn::before{content:'';position:absolute;inset:0;background:rgba(0,212,255,.08);transform:translateX(-100%);transition:transform .3s}
+#sendFeedbackBtn:hover::before{transform:translateX(0)}
+#sendFeedbackBtn:hover{box-shadow:var(--glow2)}
+#sendFeedbackBtn:disabled{opacity:.4}
+.fb-ok{display:none;font-family:var(--fmono);font-size:.72rem;color:var(--neon);letter-spacing:.12em;padding:12px 16px;border:1px solid rgba(0,255,160,.2);background:rgba(0,255,160,.04);margin-top:12px}
+
+/* FOOTER */
+footer{position:relative;z-index:3;text-align:center;padding:36px 24px 40px;border-top:1px solid var(--b1)}
+.dev-card{display:inline-flex;align-items:center;gap:16px;background:var(--panel);border:1px solid var(--b1);padding:16px 28px;margin-bottom:14px;position:relative;flex-wrap:wrap;justify-content:center}
+.dev-card::before,.dev-card::after{content:'';position:absolute;width:10px;height:10px}
+.dev-card::before{top:-1px;left:-1px;border-top:1.5px solid var(--neon);border-left:1.5px solid var(--neon)}
+.dev-card::after{bottom:-1px;right:-1px;border-bottom:1.5px solid var(--neon);border-right:1.5px solid var(--neon)}
+.dev-avatar{width:44px;height:44px;border:1.5px solid var(--neon);transform:rotate(45deg);display:flex;align-items:center;justify-content:center;box-shadow:var(--glow);flex-shrink:0}
+.dev-avatar span{transform:rotate(-45deg);font-family:var(--forbit);font-size:.65rem;color:var(--neon);font-weight:900}
+.dev-info{text-align:left}
+.dev-name{font-family:var(--forbit);font-size:.85rem;letter-spacing:.1em;color:var(--text);margin-bottom:2px}
+.dev-email{font-family:var(--fmono);font-size:.68rem;color:var(--dim);letter-spacing:.08em}
+.dev-email a{color:var(--neon2);text-decoration:none}
+.dev-email a:hover{color:var(--neon)}
+footer .copy{font-family:var(--fmono);font-size:.6rem;color:var(--muted);letter-spacing:.18em}
+
+/* TOAST */
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(80px);font-family:var(--fmono);font-size:.72rem;letter-spacing:.1em;padding:10px 24px;z-index:999;transition:transform .3s;border:1px solid currentColor}
+.toast.show{transform:translateX(-50%) translateY(0)}
+.toast.err{color:var(--neon3);border-color:rgba(255,45,110,.4);background:rgba(255,45,110,.08);box-shadow:var(--glow3)}
+.toast.ok{color:var(--neon);border-color:var(--b2);background:rgba(0,255,160,.06);box-shadow:var(--glow)}
+
+@media(max-width:600px){nav{padding:0 16px}.nav-mid{display:none}.container{padding:0 14px 60px}.t-body{padding:16px}.score-hud{flex-direction:column;align-items:flex-start}.hero h1{font-size:clamp(1.8rem,8vw,3rem)}}
+  </style>
+</head>
+<body>
+
+<!-- CUSTOM CURSOR -->
+<div id="cur"></div>
+<div id="curd"></div>
+
+<!-- NEURAL NETWORK CANVAS -->
+<canvas id="cvs"></canvas>
+<div class="scanlines"></div>
+<div class="scanbeam"></div>
+
+<div style="position:relative;z-index:3">
+
+  <!-- ═══ NAV ═══ -->
+  <nav>
+    <div class="nav-logo">
+      <div class="logo-hex"><span>AI</span></div>
+      <span class="logo-txt">REVIEW<em>BOT</em></span>
+    </div>
+    <div class="nav-mid">
+      <div class="nav-live"><div class="live-dot"></div>SYSTEM ONLINE</div>
+      <div class="nav-pill">NEURAL DIAGNOSTICS v3.0</div>
+    </div>
+    <div class="nav-dev">BY <a href="mailto:mohanrajk137@gmail.com">MOHANRAJ K</a></div>
+  </nav>
+
+  <!-- ═══ HERO ═══ -->
+  <div class="hero">
+    <div class="hero-tag">◈ MULTI-FORMAT DOCUMENT ANALYSIS SYSTEM ◈</div>
+    <h1>
+      <span class="h1-a">INTELLIGENT</span>
+      <span class="h1-b">REVIEW BOT</span>
+    </h1>
+    <div class="hero-sub">// ANALYZING DOCUMENTS ACROSS 12 NEURAL DIMENSIONS //</div>
+    <div class="hero-stats">
+      <div class="hstat"><strong>12</strong>DIMENSIONS</div>
+      <div class="hstat"><strong>7</strong>FILE TYPES</div>
+      <div class="hstat"><strong>20MB</strong>MAX SIZE</div>
+      <div class="hstat"><strong>100%</strong>FREE</div>
+    </div>
+    <div class="file-badges">
+      <span class="fbadge pdf">📄 PDF</span>
+      <span class="fbadge word">📝 DOCX</span>
+      <span class="fbadge word">📝 DOC</span>
+      <span class="fbadge ppt">📊 PPTX</span>
+      <span class="fbadge ppt">📊 PPT</span>
+      <span class="fbadge txt">📃 TXT</span>
+      <span class="fbadge txt">📃 MD</span>
+    </div>
+    <div class="hero-credit">ENGINEERED BY <span>MOHANRAJ K</span> · <span>mohanrajk137@gmail.com</span></div>
+  </div>
+
+  <div class="container">
+
+    <!-- ═══ INPUT TERMINAL ═══ -->
+    <div class="terminal">
+      <div class="t-bar">
+        <div class="t-title">DOCUMENT_INPUT.exe</div>
+        <div class="t-dots"><div class="td td1"></div><div class="td td2"></div><div class="td td3"></div></div>
+      </div>
+      <div class="t-body">
+
+        <div class="itabs">
+          <button class="itab active" onclick="switchMode('text')">[ ✏ PASTE TEXT ]</button>
+          <button class="itab" onclick="switchMode('file')">[ 📁 UPLOAD FILE ]</button>
+        </div>
+
+        <!-- TEXT MODE -->
+        <div id="textPanel">
+          <div class="fgrid">
+            <div class="field"><label>Document Title</label><input type="text" id="docTitle" placeholder="e.g. Machine Learning Report"/></div>
+            <div class="field"><label>Author</label><input type="text" id="docAuthor" placeholder="e.g. Mohanraj K"/></div>
+          </div>
+          <textarea id="docText" placeholder="// PASTE DOCUMENT CONTENT HERE...&#10;&#10;// Supports: essays, reports, code, research papers&#10;// Minimum 30 characters required"></textarea>
+          <div class="samples">
+            <span class="slbl">LOAD SAMPLE »</span>
+            <button class="sbtn" onclick="loadSample('essay')">[ ESSAY ]</button>
+            <button class="sbtn" onclick="loadSample('code')">[ CODE ]</button>
+            <button class="sbtn" onclick="loadSample('report')">[ REPORT ]</button>
+            <button class="sbtn" onclick="loadSample('bad')">[ POOR DOC ]</button>
+          </div>
+        </div>
+
+        <!-- FILE MODE -->
+        <div id="filePanel">
+          <div class="dropzone" id="dropzone" onclick="document.getElementById('fileInput').click()">
+            <input type="file" id="fileInput"
+              accept=".pdf,.docx,.doc,.pptx,.ppt,.txt,.md,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/msword,application/vnd.openxmlformats-officedocument.presentationml.presentation,application/vnd.ms-powerpoint,text/plain,text/markdown"
+              onchange="fileSelected(this)"/>
+            <div class="dz-icon">📡</div>
+            <div class="dz-h">DRAG &amp; DROP OR CLICK TO SELECT</div>
+            <div class="dz-p">// UPLOAD YOUR DOCUMENT FOR AI ANALYSIS //</div>
+            <div class="file-types">
+              <span class="ft-btn pdf-btn">📄 PDF</span>
+              <span class="ft-btn word-btn">📝 DOCX / DOC</span>
+              <span class="ft-btn ppt-btn">📊 PPTX / PPT</span>
+              <span class="ft-btn">📃 TXT / MD</span>
+            </div>
+            <div class="dz-chosen" id="dzChosen"></div>
+          </div>
+          <div style="font-family:var(--fmono);font-size:.62rem;color:var(--muted);letter-spacing:.12em;text-align:center">
+            // MAX FILE SIZE: 20MB · IMAGE-BASED PDFs MAY NOT EXTRACT TEXT //
+          </div>
+        </div>
+
+        <br/>
+        <button id="analyzeBtn" onclick="analyze()">
+          <span class="bc bc-tl"></span>
+          <span class="bc bc-br"></span>
+          ⚡ INITIALIZE ANALYSIS
+        </button>
+
+      </div>
+    </div>
+
+    <!-- ═══ LOADING ═══ -->
+    <div id="loading">
+      <div class="load-ring-wrap">
+        <div class="load-ring"></div>
+        <div class="load-ring2"></div>
+        <div class="load-inner"></div>
+      </div>
+      <h3>SCANNING DOCUMENT...</h3>
+      <p id="loadMsg">// EXTRACTING TEXT AND RUNNING NEURAL DIAGNOSTIC //</p>
+      <div class="load-dots"><span></span><span></span><span></span></div>
+    </div>
+
+    <!-- ═══ DASHBOARD ═══ -->
+    <div id="dashboard">
+
+      <div class="score-hud">
+        <div class="score-left">
+          <div class="score-meta" id="scoreMeta"></div>
+          <h2 id="scoreTitle">DIAGNOSTIC COMPLETE</h2>
+          <p id="scoreSummary"></p>
+        </div>
+        <div class="score-gauge">
+          <svg class="gauge-svg" width="96" height="96" viewBox="0 0 96 96">
+            <circle class="gauge-bg" cx="48" cy="48" r="45"/>
+            <circle class="gauge-arc" id="gaugeArc" cx="48" cy="48" r="45"/>
+          </svg>
+          <div class="gauge-center">
+            <div class="gauge-num" id="gaugeNum">—</div>
+            <div class="gauge-lbl">/ 100</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="sec-label">DOCUMENT OVERVIEW</div>
+      <div class="hud-grid">
+        <div class="hcard" style="--ct:var(--neon)">
+          <div class="hcard-head"><div class="hcard-title"><span>🔍</span>UNDERSTANDING</div></div>
+          <div class="stats-row" id="statRow"></div>
+          <ul class="hlist" id="uList"></ul>
+        </div>
+        <div class="hcard" style="--ct:var(--neon2)">
+          <div class="hcard-head"><div class="hcard-title"><span>☑</span>CHECKLIST</div></div>
+          <div class="clist" id="checkItems"></div>
+        </div>
+      </div>
+
+      <div class="sec-label">NEURAL ANALYSIS</div>
+      <div class="hud-grid" id="analysisGrid"></div>
+      <div id="techSection"></div>
+
+      <div class="sec-label">ISSUE REGISTRY</div>
+      <div class="mistakes-panel">
+        <h3>⚠ DETECTED ISSUES</h3>
+        <div id="mistakesList"></div>
+      </div>
+
+      <div class="sec-label">CORRECTION PROTOCOL</div>
+      <div id="correctionsList"></div>
+
+      <div class="sec-label">FINAL EVALUATION</div>
+      <div class="ffcard">
+        <div class="ffcard-label">&gt; AI_REVIEWER OUTPUT</div>
+        <p id="finalFeedback"></p>
+      </div>
+
+    </div><!-- /dashboard -->
+
+    <!-- ═══ FEEDBACK TERMINAL ═══ -->
+    <div class="fb-section terminal">
+      <div class="t-bar">
+        <div class="t-title">USER_FEEDBACK.exe</div>
+        <div class="t-dots"><div class="td td1"></div><div class="td td2"></div><div class="td td3"></div></div>
+      </div>
+      <div class="t-body">
+        <p style="font-family:var(--fmono);font-size:.68rem;color:var(--dim);letter-spacing:.1em;margin-bottom:18px">
+          // FEEDBACK TRANSMITS DIRECTLY TO: <span style="color:var(--neon2)">mohanrajk137@gmail.com</span>
+        </p>
+        <div style="margin-bottom:16px">
+          <div style="font-family:var(--fmono);font-size:.6rem;letter-spacing:.2em;color:var(--dim);margin-bottom:8px">// RATING</div>
+          <div class="stars" id="starRow">
+            <span class="star" onclick="setRating(1)">⭐</span>
+            <span class="star" onclick="setRating(2)">⭐</span>
+            <span class="star" onclick="setRating(3)">⭐</span>
+            <span class="star" onclick="setRating(4)">⭐</span>
+            <span class="star" onclick="setRating(5)">⭐</span>
+          </div>
+        </div>
+        <div class="fgrid">
+          <div class="fb-field"><label>Name *</label><input type="text" id="fbName" placeholder="Your name"/></div>
+          <div class="fb-field"><label>Email</label><input type="email" id="fbEmail" placeholder="your@email.com"/></div>
+        </div>
+        <div class="fb-field"><label>Message *</label><textarea id="fbMsg" placeholder="// Share thoughts, suggestions or bug reports..."></textarea></div>
+        <button id="sendFeedbackBtn" onclick="sendFeedback()">📡 TRANSMIT FEEDBACK</button>
+        <div class="fb-ok" id="fbOk">// TRANSMISSION SUCCESSFUL — RECEIVED AT mohanrajk137@gmail.com ✓</div>
+      </div>
+    </div>
+
+  </div><!-- /container -->
+
+  <!-- ═══ FOOTER ═══ -->
+  <footer>
+    <div class="dev-card">
+      <div class="dev-avatar"><span>MK</span></div>
+      <div class="dev-info">
+        <div class="dev-name">MOHANRAJ K</div>
+        <div class="dev-email">FULL-STACK DEVELOPER · <a href="mailto:mohanrajk137@gmail.com">mohanrajk137@gmail.com</a></div>
+      </div>
+    </div>
+    <div class="copy">© 2025 AI REVIEW BOT v3.0 · PDF · DOCX · PPTX · TXT · ALL SYSTEMS NOMINAL</div>
+  </footer>
+
+</div><!-- /page -->
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ══════════════════════════════════════════
+   NEURAL CANVAS
+══════════════════════════════════════════ */
+(function(){
+  const c=document.getElementById('cvs'),ctx=c.getContext('2d');
+  let W,H,nodes=[];
+  function resize(){W=c.width=window.innerWidth;H=c.height=window.innerHeight;}
+  function init(){nodes=[];const n=Math.floor(W*H/14000);for(let i=0;i<n;i++)nodes.push({x:Math.random()*W,y:Math.random()*H,vx:(Math.random()-.5)*.4,vy:(Math.random()-.5)*.4,r:Math.random()*1.5+.5});}
+  function draw(){
+    ctx.clearRect(0,0,W,H);
+    for(let i=0;i<nodes.length;i++)for(let j=i+1;j<nodes.length;j++){
+      const dx=nodes[i].x-nodes[j].x,dy=nodes[i].y-nodes[j].y,d=Math.sqrt(dx*dx+dy*dy);
+      if(d<140){ctx.beginPath();ctx.moveTo(nodes[i].x,nodes[i].y);ctx.lineTo(nodes[j].x,nodes[j].y);ctx.strokeStyle=`rgba(0,255,160,${(1-d/140)*.5})`;ctx.lineWidth=.5;ctx.stroke();}
+    }
+    nodes.forEach(n=>{ctx.beginPath();ctx.arc(n.x,n.y,n.r,0,Math.PI*2);ctx.fillStyle='rgba(0,255,160,0.7)';ctx.shadowBlur=6;ctx.shadowColor='#00ffa0';ctx.fill();ctx.shadowBlur=0;n.x+=n.vx;n.y+=n.vy;if(n.x<0||n.x>W)n.vx*=-1;if(n.y<0||n.y>H)n.vy*=-1;});
+    requestAnimationFrame(draw);
+  }
+  resize();init();draw();
+  window.addEventListener('resize',()=>{resize();init();});
+})();
+
+/* ══════════════════════════════════════════
+   CURSOR
+══════════════════════════════════════════ */
+const cur=document.getElementById('cur'),curd=document.getElementById('curd');
+let mx=0,my=0,cx=0,cy=0;
+document.addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY;curd.style.left=mx+'px';curd.style.top=my+'px';});
+(function ac(){cx+=(mx-cx)*.12;cy+=(my-cy)*.12;cur.style.left=cx+'px';cur.style.top=cy+'px';requestAnimationFrame(ac);})();
+document.addEventListener('mousedown',()=>cur.classList.add('big'));
+document.addEventListener('mouseup',()=>cur.classList.remove('big'));
+
+/* ══════════════════════════════════════════
+   STATE
+══════════════════════════════════════════ */
+let mode='text', selFile=null, rating=5;
+
+/* ══════════════════════════════════════════
+   MODE SWITCH
+══════════════════════════════════════════ */
+function switchMode(m){
+  mode=m;
+  document.querySelectorAll('.itab').forEach((b,i)=>b.classList.toggle('active',(i===0&&m==='text')||(i===1&&m==='file')));
+  document.getElementById('textPanel').style.display=m==='text'?'block':'none';
+  document.getElementById('filePanel').style.display=m==='file'?'block':'none';
+}
+
+/* ══════════════════════════════════════════
+   FILE UPLOAD
+══════════════════════════════════════════ */
+const dz=document.getElementById('dropzone');
+dz.addEventListener('dragover',e=>{e.preventDefault();dz.classList.add('over');});
+dz.addEventListener('dragleave',()=>dz.classList.remove('over'));
+dz.addEventListener('drop',e=>{e.preventDefault();dz.classList.remove('over');if(e.dataTransfer.files[0])handleFile(e.dataTransfer.files[0]);});
+
+function fileSelected(inp){if(inp.files[0])handleFile(inp.files[0]);}
+
+function handleFile(f){
+  const ext=(f.name.match(/\.(\w+)$/)||['',''])[1].toLowerCase();
+  const allowed=['pdf','docx','doc','pptx','ppt','txt','md'];
+  if(!allowed.includes(ext)){showToast('// UNSUPPORTED FILE TYPE','err');return;}
+  selFile=f;
+  const colors={pdf:'#ff6b8a',docx:'#00d4ff',doc:'#00d4ff',pptx:'#ffd000',ppt:'#ffd000',txt:'#00ffa0',md:'#00ffa0'};
+  const icons={pdf:'📄',docx:'📝',doc:'📝',pptx:'📊',ppt:'📊',txt:'📃',md:'📃'};
+  const el=document.getElementById('dzChosen');
+  el.innerHTML=`<span class="dz-filetype" style="border-color:${colors[ext]||'#00ffa0'};color:${colors[ext]||'#00ffa0'}">${ext.toUpperCase()}</span>${f.name} · ${(f.size/1024).toFixed(1)} KB`;
+  el.style.display='block';
+}
+
+/* ══════════════════════════════════════════
+   SAMPLE DOCS
+══════════════════════════════════════════ */
+const SAMPLES={
+  essay:`Introduction\nMachine learning is a branch of artificial intelligence that enables systems to learn from data. The goal of this essay is to explain the basic concepts of machine learning for beginners.\n\nWhat is Machine Learning?\nMachine learning allows computers to learn patterns without being explicitly programmed. There are three main types: supervised learning, unsupervised learning, and reinforcement learning.\n\nSupervised Learning\nIn supervised learning, the model is trained on labeled data. For example, training a spam filter using emails labeled spam or not spam is a classic task.\n\nConclusion\nMachine learning is transforming many industries. It requires quality data, proper algorithms, and careful validation to be effective.`,
+  code:`Project: Student Grade Calculator\nLanguage: Python\n\nIntroduction\nThis project calculates the average grade of students and assigns letter grades.\n\nCode:\n\`\`\`python\n# Grade calculator\ndef calculate_grade(scores):\n    average = sum(scores) / len(scores)\n    if average >= 90: return "A", average\n    elif average >= 80: return "B", average\n    else: return "F", average\n\nstudent_scores = [85, 90, 78, 92, 88]\ngrade, avg = calculate_grade(student_scores)\nprint(f"Average: {avg:.1f}, Grade: {grade}")\n\`\`\`\n\nOutput:\nAverage: 86.6, Grade: B\n\nConclusion\nThis demonstrates basic Python functions and conditional logic.`,
+  report:`Project Report: E-Commerce Website\n\nOverview\nThis report documents development of an e-commerce platform. The objective was to create a responsive, secure online store.\n\nTarget Audience\nRetail consumers aged 18-45 who prefer online shopping.\n\nKey Features\n- User authentication and profile management\n- Product catalog with search and filter\n- Shopping cart and checkout system\n- Payment gateway integration\n\nTech Stack: React.js, Node.js, MongoDB\n\nConclusion\nDelivered within 3-month timeline. Handles 500+ concurrent users securely.`,
+  bad:`machine learning is good. i think its very useful. there are many types maybe. neural networks are always better and guaranteed 100% accuracy lol. btw deep learning is same as machine learning. gonna change everything. the end.`
+};
+function loadSample(t){
+  document.getElementById('docText').value=SAMPLES[t];
+  document.getElementById('docTitle').value={essay:'Introduction to Machine Learning',code:'Student Grade Calculator',report:'E-Commerce Website Report',bad:'ML Notes'}[t]||'';
+}
+
+/* ══════════════════════════════════════════
+   ANALYZE
+══════════════════════════════════════════ */
+async function analyze(){
+  const btn=document.getElementById('analyzeBtn');
+  if(mode==='file'){await analyzeFile(btn);return;}
+  const text=document.getElementById('docText').value.trim();
+  const title=document.getElementById('docTitle').value.trim();
+  if(!text){showToast('// NO INPUT DETECTED','err');return;}
+  if(text.length<30){showToast('// DOCUMENT TOO SHORT — ADD MORE CONTENT','err');return;}
+  setLoading(btn,true,'// RUNNING NEURAL DIAGNOSTIC //');
+  try{
+    const res=await fetch('/analyze',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text,title})});
+    const data=await res.json();
+    if(!res.ok){showToast(data.error||'// ANALYSIS FAILED','err');return;}
+    renderDash(data);
+  }catch(e){showToast('// CANNOT REACH SERVER — IS IT RUNNING?','err');}
+  finally{setLoading(btn,false);}
+}
+
+async function analyzeFile(btn){
+  if(!selFile){showToast('// NO FILE LOADED — SELECT A FILE FIRST','err');return;}
+  const ext=(selFile.name.match(/\.(\w+)$/)||['',''])[1].toUpperCase();
+  setLoading(btn,true,`// EXTRACTING TEXT FROM ${ext} FILE //`);
+  try{
+    const fd=new FormData();fd.append('file',selFile);
+    const res=await fetch('/analyze-file',{method:'POST',body:fd});
+    const data=await res.json();
+    if(!res.ok){showToast(data.error||'// FILE ANALYSIS FAILED','err');return;}
+    renderDash(data);
+  }catch(e){showToast('// CANNOT REACH SERVER — IS IT RUNNING?','err');}
+  finally{setLoading(btn,false);}
+}
+
+function setLoading(btn,on,msg=''){
+  btn.disabled=on;
+  if(on){
+    btn.textContent='// PROCESSING...';
+    document.getElementById('dashboard').style.display='none';
+    document.getElementById('loading').style.display='block';
+    if(msg) document.getElementById('loadMsg').textContent=msg;
+  } else {
+    document.getElementById('loading').style.display='none';
+    btn.innerHTML='<span class="bc bc-tl"></span><span class="bc bc-br"></span>⚡ INITIALIZE ANALYSIS';
+  }
+}
+
+/* ══════════════════════════════════════════
+   RENDER DASHBOARD
+══════════════════════════════════════════ */
+function renderDash(d){
+  const s=d.overallScore;
+  const sc=s>=80?'#00ffa0':s>=55?'#ffd000':'#ff2d6e';
+  const arc=document.getElementById('gaugeArc');
+  arc.style.stroke=sc; arc.style.filter=`drop-shadow(0 0 8px ${sc})`;
+  setTimeout(()=>arc.style.strokeDashoffset=283-(s/100)*283,100);
+  document.getElementById('gaugeNum').textContent=s;
+  document.getElementById('gaugeNum').style.color=sc;
+  document.getElementById('gaugeNum').style.textShadow=`0 0 20px ${sc}`;
+  document.getElementById('scoreTitle').textContent=`"${d.understanding.title}"`;
+  document.getElementById('scoreSummary').textContent='// '+d.final_feedback.substring(0,150)+'...';
+
+  // Show file type chip if uploaded
+  const metaEl=document.getElementById('scoreMeta');
+  metaEl.innerHTML=d.fileType?`<span class="score-meta-chip ft">📄 ${d.fileType}</span><span class="score-meta-chip">${d.sourceFile||''}</span>`:'';
+
+  document.getElementById('statRow').innerHTML=
+    `<div class="mstat"><span>WORDS</span><strong>${d.understanding.wordCount}</strong></div>
+     <div class="mstat"><span>SENTENCES</span><strong>${d.understanding.sentenceCount}</strong></div>
+     <div class="mstat"><span>READ TIME</span><strong>${d.understanding.estimatedReadTime}</strong></div>`;
+  document.getElementById('uList').innerHTML=
+    `<li><strong>OBJECTIVE:</strong> ${d.understanding.objective}</li>
+     <li><strong>AUDIENCE:</strong> ${d.understanding.audience}</li>`;
+  document.getElementById('checkItems').innerHTML=d.checklist.map(c=>
+    `<div class="citem ${c.passed?'pass':'fail'}">${c.passed?'✓':'✗'} ${c.item}</div>`).join('');
+
+  const cards=[
+    {t:'CLARITY',i:'💡',s:d.clarity.score,items:d.clarity.confusingParts,extra:`AVG SENTENCE: ${d.clarity.avgSentenceLength}`},
+    {t:'COMPLETENESS',i:'📋',s:d.completeness.score,items:d.completeness.missingParts,extra:null},
+    {t:'ACCURACY',i:'🎯',s:d.accuracy.score,items:d.accuracy.potentialIssues,extra:d.accuracy.note},
+    {t:'STRUCTURE',i:'🏗',s:d.structure.score,items:d.structure.suggestions,extra:`LINES: ${d.structure.totalLines}`},
+    {t:'QUALITY',i:'⭐',s:d.quality.score,items:d.quality.suggestions,extra:null}
+  ];
+  document.getElementById('analysisGrid').innerHTML=cards.map((c,i)=>{
+    const col=gc(c.s);
+    return `<div class="hcard" style="--ct:${col};animation-delay:${i*60}ms">
+      <div class="hcard-head"><div class="hcard-title"><span>${c.i}</span>${c.t}</div><div class="hcard-score" style="color:${col};border-color:${col}">${c.s}%</div></div>
+      <div class="sbar-wrap"><div class="sbar" id="sb${i}" style="background:${col};color:${col}"></div></div>
+      <ul class="hlist">${c.items.map(it=>`<li>${it}</li>`).join('')}${c.extra?`<li style="font-size:.65rem;opacity:.7">${c.extra}</li>`:''}</ul>
+    </div>`;
+  }).join('');
+  setTimeout(()=>cards.forEach((c,i)=>{const b=document.getElementById('sb'+i);if(b)b.style.width=c.s+'%';}),200);
+
+  const tEl=document.getElementById('techSection');
+  if(d.technical.applicable){
+    const tc=gc(d.technical.score);
+    tEl.innerHTML=`<div class="sec-label">TECHNICAL SCAN</div>
+      <div class="hcard" style="--ct:${tc}">
+        <div class="hcard-head"><div class="hcard-title"><span>💻</span>CODE REVIEW — ${d.technical.language}</div><div class="hcard-score" style="color:${tc};border-color:${tc}">${d.technical.score}%</div></div>
+        <div class="sbar-wrap"><div class="sbar" id="sbT" style="background:${tc};color:${tc}"></div></div>
+        <ul class="hlist">${d.technical.suggestions.map(s=>`<li>${s}</li>`).join('')}</ul>
+      </div>`;
+    setTimeout(()=>{const t=document.getElementById('sbT');if(t)t.style.width=d.technical.score+'%';},300);
+  } else tEl.innerHTML='';
+
+  const mEl=document.getElementById('mistakesList');
+  mEl.innerHTML=!d.mistakes.length
+    ?`<div style="font-family:var(--fmono);font-size:.72rem;color:var(--neon);letter-spacing:.1em;padding:14px 0">// NO CRITICAL ISSUES DETECTED ✓</div>`
+    :d.mistakes.map(m=>`<div class="merr"><span class="merr-text">⚠ ${m.issue}</span><div class="merr-badges"><span class="mbadge mbadge-type">${m.type}</span><span class="mbadge mbadge-sev" style="color:${sv(m.severity)};border-color:${sv(m.severity)}40">${m.severity}</span></div></div>`).join('');
+
+  const cEl=document.getElementById('correctionsList');
+  cEl.innerHTML=!d.corrections.length
+    ?`<div style="font-family:var(--fmono);font-size:.72rem;color:var(--neon);letter-spacing:.1em;padding:14px 0">// ALL CLEAR — NO CORRECTIONS REQUIRED ✓</div>`
+    :d.corrections.map((c,i)=>`<div class="corr-item" style="animation-delay:${i*80}ms">
+        <div class="corr-title"><div class="corr-num">${i+1}</div>ISSUE: ${c.issue}</div>
+        <div class="steps-grid">
+          <div class="step"><div class="step-n">STEP 01 — IDENTIFY</div><p>${c.step1_pointOut}</p></div>
+          <div class="step"><div class="step-n">STEP 02 — IMPACT</div><p>${c.step2_whyItMatters}</p></div>
+          <div class="step"><div class="step-n">STEP 03 — QUESTION</div><p>${c.step3_question}</p></div>
+          <div class="step"><div class="step-n">STEP 04 — FIX</div><p>${c.step4_suggestedFix}</p></div>
+          <div class="step"><div class="step-n">STEP 05 — REWRITE</div><p>${c.step5_rewriteTask}</p></div>
+        </div>
+        <div class="dl-chip">⏱ DEADLINE: ${c.step6_deadline}</div>
+      </div>`).join('');
+
+  document.getElementById('finalFeedback').textContent=d.final_feedback;
+  const dash=document.getElementById('dashboard');
+  dash.style.display='block';
+  dash.scrollIntoView({behavior:'smooth',block:'start'});
+}
+
+/* ══════════════════════════════════════════
+   STARS & FEEDBACK
+══════════════════════════════════════════ */
+function setRating(v){rating=v;document.querySelectorAll('.star').forEach((s,i)=>s.classList.toggle('lit',i<v));}
+setRating(5);
+
+async function sendFeedback(){
+  const name=document.getElementById('fbName').value.trim();
+  const email=document.getElementById('fbEmail').value.trim();
+  const msg=document.getElementById('fbMsg').value.trim();
+  if(!name){showToast('// NAME REQUIRED','err');return;}
+  if(!msg){showToast('// MESSAGE REQUIRED','err');return;}
+  const btn=document.getElementById('sendFeedbackBtn');
+  btn.disabled=true;btn.textContent='// TRANSMITTING...';
+  try{
+    const res=await fetch('/feedback',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name,email,rating,message:msg})});
+    const data=await res.json();
+    if(data.success){document.getElementById('fbOk').style.display='block';document.getElementById('fbName').value='';document.getElementById('fbEmail').value='';document.getElementById('fbMsg').value='';setRating(5);showToast('// TRANSMISSION SUCCESSFUL ✓','ok');}
+  }catch(e){showToast('// TRANSMISSION FAILED','err');}
+  finally{btn.disabled=false;btn.textContent='📡 TRANSMIT FEEDBACK';}
+}
+
+/* ══════════════════════════════════════════
+   HELPERS
+══════════════════════════════════════════ */
+function gc(s){return s>=80?'#00ffa0':s>=55?'#ffd000':'#ff2d6e';}
+function sv(s){return s==='High'?'#ff2d6e':s==='Medium'?'#ffd000':'#00ffa0';}
+function showToast(msg,type){const t=document.getElementById('toast');t.textContent=msg;t.className=`toast ${type} show`;setTimeout(()=>t.classList.remove('show'),3500);}
+</script>
+</body>
+</html>
